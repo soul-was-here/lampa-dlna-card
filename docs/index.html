@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Open your completed Lampac DLNA downloads directly from movie and series cards in Lampa.">
+  <meta name="color-scheme" content="dark">
+  <title>Lampac DLNA Card</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="page.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">A Lampa extension</p>
+      <h1>Lampac<br>DLNA Card</h1>
+      <p class="intro">Open completed downloads from the movie or series card where you found them.</p>
+    </header>
+    <section aria-labelledby="install-heading" class="install">
+      <h2 id="install-heading">Install in Lampa</h2>
+      <p>Open <strong>Settings → Extensions → Add plugin</strong> and paste this URL after the project is published.</p>
+      <div class="url-row">
+        <a id="plugin-url" href="plugin.js">plugin.js</a>
+        <button id="copy-url" type="button" hidden>Copy URL</button>
+      </div>
+      <p id="copy-status" role="status"></p>
+    </section>
+    <section aria-labelledby="use-heading">
+      <h2 id="use-heading">Watch your downloads</h2>
+      <ol>
+        <li>Open Lampa Web on your Lampac server with its DLNA module enabled.</li>
+        <li>Open a TMDB movie or series card with a completed Lampac DLNA download.</li>
+        <li>Open <strong>Watch → Source → Downloaded</strong> and select a video or episode.</li>
+      </ol>
+      <p class="note">Use Continue watching to resume a video or open the next available episode. Use Filter to switch seasons. Reopen the Downloaded source to refresh download status.</p>
+    </section>
+  </main>
+  <footer>Video is streamed directly from your Lampac server.</footer>
+</body>
+</html>
