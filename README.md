@@ -1,14 +1,14 @@
 # Lampac DLNA Card
 
-Open videos saved by **Lampac DLNA** directly from their movie or series card in **Lampa Web**. The extension reads your local DLNA library, matches titles by TMDB ID and media type, and adds a **Downloaded** source when at least one matching video is ready to play.
+Play videos from your **Lampac DLNA** library directly from their movie or series card in **Lampa Web**. The extension reads your local DLNA library, matches titles by TMDB ID and media type, and adds a **Downloaded** source when at least one matching video is ready to play.
 
 [Installation page and illustrated guide](https://soul-was-here.github.io/lampa-dlna-card/)
 
 ## Before you start
 
-- Open **Lampa Web** from the same server address that provides **Lampac NextGen**.
-- Enable Lampac's **DLNA module** and use its existing **Download to DLNA** action from a TMDB card so the download can be linked back to that title. The wording of the action may differ by Lampac build.
-- Check that at least one video for the title appears in **Lampa → DLNA** and has finished downloading.
+- Open **Lampa Web** in your browser. The **Lampac DLNA** module must be available at the same address. This setup has been tested with Lampac NextGen.
+- Add a video you have permission to store and play to your Lampac DLNA library. Check that the complete file appears in **Lampa → DLNA**.
+- The library entry must include the TMDB ID and media type for the matching movie or series. A file name alone cannot link a video to a card.
 
 ## Install the extension
 
@@ -24,25 +24,27 @@ https://soul-was-here.github.io/lampa-dlna-card/plugin.js
 
 ## Open a downloaded movie or episode
 
-1. Open the same movie or series card.
+1. Open the movie or series card that matches your DLNA library entry.
 2. Choose **Watch → Downloaded**. Look for **Lampac DLNA** under the source name. Some older Lampa layouts show **Downloaded** as a separate card button.
 3. Select a ready file to play it in Lampa.
 
-![Full Lampa title card with Downloaded selected in the Source menu](docs/screenshots/choose-downloaded.jpg)
+The illustrations use a sample series.
+
+![Sample series card with Downloaded selected in the Source menu](docs/screenshots/source-menu-demo.jpg)
 
 The episode screen shows what is ready and what is still downloading. **Continue watching** uses Lampa's shared viewing progress. It resumes an unfinished episode or offers the next one when that file is ready. A green check marks an episode you have watched.
 
-![Downloaded episode list with Continue watching, progress bars, and watched marks](docs/screenshots/downloaded-episodes.jpg)
+![Downloaded episode list with Continue watching, progress bars, and watched marks](docs/screenshots/episode-list-demo.jpg)
 
 If two or more seasons have files in DLNA, select **Filter** to show one season or return to **All seasons**. When you start playback from a filtered list, the playlist uses ready videos from the selected season. Reopen **Downloaded** to refresh download status.
 
-![Season filter with All seasons, Season 1, and Season 2](docs/screenshots/season-filter.jpg)
+![Season filter with All seasons, Season 1, and Season 2](docs/screenshots/season-filter-demo.jpg)
 
 ## Troubleshooting
 
 | What you see | What to check |
 | --- | --- |
-| **Downloaded** is missing | Open **Lampa → DLNA** and verify that at least one matching video is complete. Start with a download added from the same TMDB card so Lampac has the ID and media type needed to match it. |
+| **Downloaded** is missing | Open **Lampa → DLNA** and verify that at least one matching video is complete. Check that the DLNA entry includes the TMDB ID and media type for the card. |
 | A file says **Still downloading** | Wait for Lampac to finish writing it, then reopen **Downloaded**. The extension shows incomplete files without offering playback. |
 | **Filter** is missing | It appears only when there are local files from two or more seasons. |
 | The file opens but will not play | Try the same file from Lampac's DLNA list. Codec and container support depend on your device and Lampa player. |

@@ -21,16 +21,16 @@
   <main>
     <header class="hero">
       <h1>Lampac<br>DLNA Card</h1>
-      <p>Play videos saved on your Lampac server directly from their movie or series card in Lampa Web.</p>
+      <p>Play videos from your Lampac DLNA library directly from their movie or series card in Lampa Web.</p>
       <a class="primary-link" href="#install">Install in Lampa</a>
     </header>
 
     <section class="requirements" aria-labelledby="requirements-heading">
       <h2 id="requirements-heading">Before you start</h2>
       <ul>
-        <li>Open <strong>Lampa Web</strong> from your <strong>Lampac NextGen</strong> server address.</li>
-        <li>Enable the built-in <strong>DLNA</strong> module and check that a video saved from a TMDB card is visible in Lampa’s DLNA library.</li>
-        <li>Let at least one matching video finish downloading. The source appears on its card once a file is ready.</li>
+        <li>Open <strong>Lampa Web</strong> in your browser. The <strong>Lampac DLNA</strong> module must be available at the same address. This setup has been tested with Lampac NextGen.</li>
+        <li>Add a video you have permission to store and play to your Lampac DLNA library. Check that the complete file appears in <strong>Lampa → DLNA</strong>.</li>
+        <li>The library entry must include the TMDB ID and media type for its movie or series. The <strong>Downloaded</strong> source appears on that card once a matching file is ready.</li>
       </ul>
     </section>
 
@@ -61,12 +61,12 @@
         <p class="step-number" aria-hidden="true">02</p>
         <div>
           <h2 id="watch-heading">Open the movie or series card</h2>
-          <p>Open the same card you used for the download. Press <strong>Watch</strong> and select <strong>Downloaded</strong>, with <strong>Lampac DLNA</strong> underneath.</p>
+          <p>Open the movie or series card that matches your DLNA library entry. Press <strong>Watch</strong> and select <strong>Downloaded</strong>, with <strong>Lampac DLNA</strong> underneath.</p>
         </div>
       </div>
       <figure>
-        <img src="screenshots/choose-downloaded.jpg" alt="Full Lampa title card with Downloaded selected in the Source menu" width="1512" height="806" loading="lazy">
-        <figcaption>The Downloaded source appears only for cards with a matching ready video.</figcaption>
+        <img src="screenshots/source-menu-demo.jpg" alt="Sample series card with Downloaded selected in the Source menu" width="1718" height="916" loading="lazy">
+        <figcaption>The sample series shows where Downloaded appears when a matching video is ready.</figcaption>
       </figure>
     </section>
 
@@ -79,7 +79,7 @@
         </div>
       </div>
       <figure>
-        <img src="screenshots/downloaded-episodes.jpg" alt="Downloaded episodes screen with Continue watching, progress bars, and green watched marks" width="1512" height="806" loading="lazy">
+        <img src="screenshots/episode-list-demo.jpg" alt="Downloaded episodes screen with Continue watching, progress bars, and green watched marks" width="1718" height="916" loading="lazy">
         <figcaption>Ready files are playable. Incomplete files show their download status.</figcaption>
       </figure>
       <div class="season-callout">
@@ -88,7 +88,7 @@
           <p>When you have files from more than one season, choose a season or return to <strong>All seasons</strong>. Reopen Downloaded to refresh file status.</p>
         </div>
         <figure>
-          <img src="screenshots/season-filter.jpg" alt="The Filter menu listing All seasons, Season 1, and Season 2" width="1512" height="806" loading="lazy">
+          <img src="screenshots/season-filter-demo.jpg" alt="The Filter menu listing All seasons, Season 1, and Season 2" width="1718" height="916" loading="lazy">
         </figure>
       </div>
     </section>
@@ -97,7 +97,7 @@
       <h2 id="help-heading">If something does not appear</h2>
       <dl>
         <dt>Downloaded is missing</dt>
-        <dd>Open Lampa’s DLNA library and check that the video is complete. Use downloads added from the same TMDB card so Lampac can associate them with the title.</dd>
+        <dd>Open Lampa’s DLNA library and check that the video is complete. Check that the DLNA entry includes the TMDB ID and media type for the card.</dd>
         <dt>Filter is missing</dt>
         <dd>The season filter appears only when local files span at least two seasons.</dd>
         <dt>A video will not play</dt>
