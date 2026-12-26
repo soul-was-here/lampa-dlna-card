@@ -28,7 +28,7 @@ https://soul-was-here.github.io/lampa-dlna-card/plugin.js
 2. Choose **Watch → Downloaded**. Look for **Lampac DLNA** under the source name. Some older Lampa layouts show **Downloaded** as a separate card button.
 3. Select a ready file to play it in Lampa.
 
-![The Downloaded source with the Lampac DLNA subtitle](docs/screenshots/choose-downloaded.jpg)
+![Full Lampa title card with Downloaded selected in the Source menu](docs/screenshots/choose-downloaded.jpg)
 
 The episode screen shows what is ready and what is still downloading. **Continue watching** uses Lampa's shared viewing progress. It resumes an unfinished episode or offers the next one when that file is ready. A green check marks an episode you have watched.
 

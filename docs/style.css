@@ -109,7 +109,6 @@ figure img {
   border-radius: .7rem;
 }
 figcaption { color: var(--muted); font-size: .88rem; margin-top: .45rem; }
-.source-example img { max-width: 27.5rem; }
 .season-callout {
   display: grid;
   grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
