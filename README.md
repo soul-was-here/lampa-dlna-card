@@ -1,36 +1,62 @@
 # Lampac DLNA Card
 
-Open files from your Lampac DLNA downloads without leaving the Lampa movie or series card. The extension adds a **Downloaded** source when it finds completed video files for the card's TMDB ID. The source opens an episode or video screen using Lampa's Explorer layout and Lampac's episode template when available. The selected file plays through Lampa's player.
+Open videos saved by **Lampac DLNA** directly from their movie or series card in **Lampa Web**. The extension reads your local DLNA library, matches titles by TMDB ID and media type, and adds a **Downloaded** source when at least one matching video is ready to play.
 
-## Requirements
+[Installation page and illustrated guide](https://soul-was-here.github.io/lampa-dlna-card/)
 
-- Lampa Web served from the same address as Lampac NextGen, with the DLNA module enabled.
-- Downloads associated with a TMDB movie or TV card. The built-in **Download to DLNA** action supplies this metadata when Lampac can retrieve it.
-- The client must support the file's media format. Codec support depends on the Lampa device and player.
+## Before you start
 
-No Synology Media Server, external catalog, or separate plugin API is required. The standard DLNA routes must be accessible from the Lampa session. A deployment that explicitly requires a private Lampac URL token is outside this version's supported setup.
+- Open **Lampa Web** from the same server address that provides **Lampac NextGen**.
+- Enable Lampac's **DLNA module** and use its existing **Download to DLNA** action from a TMDB card so the download can be linked back to that title. The wording of the action may differ by Lampac build.
+- Check that at least one video for the title appears in **Lampa → DLNA** and has finished downloading.
 
-## Install after publishing
+## Install the extension
 
-Open the project page, copy the installation URL, and paste it into **Lampa → Settings → Extensions → Add plugin**. Reload Lampa. Open the same movie or series card and open **Watch → Source → Downloaded** when it appears. Older Lampa layouts can show it as a separate card button. The plugin follows the Lampa interface language. It includes English, Ukrainian, Polish, German, Spanish, French, Italian, and Portuguese (European and Brazilian). Unsupported languages use English.
+1. In Lampa, open **Settings → Extensions → Add Plugin**.
+2. Paste the URL below and choose **Ready**.
+3. Reload Lampa if prompted. If you tested a local copy of the extension, disable it before using the published version.
 
-On GitHub, use **Settings → Pages → Deploy from a branch → main → /docs**. If the default branch is named differently, use that branch. The project page and `plugin.js` are static files and need no build step. GitHub Pages serves the script. Once loaded, the script talks to the same Lampac origin as the Lampa page. It never sends catalog data or media to GitHub.
+```text
+https://soul-was-here.github.io/lampa-dlna-card/plugin.js
+```
 
-## Behavior
+![Lampa’s Add Plugin dialog with the published URL and Ready button](docs/screenshots/add-plugin.jpg)
 
-- The catalog lookup uses the TMDB ID and media type. Entries with no TMDB metadata are ignored unless they are inside a directory already matched to the card.
-- Only matching directories are explored, up to three levels and twelve directory requests per card. Directory results are fetched sequentially.
-- A matching file reported by the DLNA manager shows its download status. It is playable only after every byte has been downloaded and the visible length matches. Files excluded from the torrent download are omitted. If the manager cannot be read, the button stays hidden. Files outside active managers are treated as existing local library files.
-- Card lookup happens on demand. Reopening the Downloaded source refreshes file status. There is no background polling.
-- **Continue watching** appears when the last unfinished video is available or the next episode has completed downloading. It uses the shared Lampa timeline and respects the season filter.
-- If local files cover two or more seasons, use **Filter** to show all seasons or one season. Playback started from a filtered list only queues completed files in that season.
-- The episode screen reads Lampa's shared timeline so local and online episodes can show the same watch progress. Episode names and stills use Lampa's TMDB metadata when available.
-- Movies and series still use Lampa's regular playback and file compatibility rules. Media URLs and subtitle links are restricted to the current Lampac origin.
-- Device-specific behavior, including external player handoff and TV navigation, should be verified on the target client.
+## Open a downloaded movie or episode
 
-## Local development
+1. Open the same movie or series card.
+2. Choose **Watch → Downloaded**. Look for **Lampac DLNA** under the source name. Some older Lampa layouts show **Downloaded** as a separate card button.
+3. Select a ready file to play it in Lampa.
 
-Open `docs/index.html` to preview the English project page. Node.js 20 or later can run the tests without installing dependencies.
+![The Downloaded source with the Lampac DLNA subtitle](docs/screenshots/choose-downloaded.jpg)
+
+The episode screen shows what is ready and what is still downloading. **Continue watching** uses Lampa's shared viewing progress. It resumes an unfinished episode or offers the next one when that file is ready. A green check marks an episode you have watched.
+
+![Downloaded episode list with Continue watching, progress bars, and watched marks](docs/screenshots/downloaded-episodes.jpg)
+
+If two or more seasons have files in DLNA, select **Filter** to show one season or return to **All seasons**. When you start playback from a filtered list, the playlist uses ready videos from the selected season. Reopen **Downloaded** to refresh download status.
+
+![Season filter with All seasons, Season 1, and Season 2](docs/screenshots/season-filter.jpg)
+
+## Troubleshooting
+
+| What you see | What to check |
+| --- | --- |
+| **Downloaded** is missing | Open **Lampa → DLNA** and verify that at least one matching video is complete. Start with a download added from the same TMDB card so Lampac has the ID and media type needed to match it. |
+| A file says **Still downloading** | Wait for Lampac to finish writing it, then reopen **Downloaded**. The extension shows incomplete files without offering playback. |
+| **Filter** is missing | It appears only when there are local files from two or more seasons. |
+| The file opens but will not play | Try the same file from Lampac's DLNA list. Codec and container support depend on your device and Lampa player. |
+| The extension fails to load | Check the full plugin URL, disable any temporary copy, and reload Lampa. Open Lampa Web directly from the Lampac address so the extension can reach the DLNA API on that same origin. |
+
+The extension follows Lampa's language. It includes English, Ukrainian, Polish, German, Spanish, French, Italian, and European and Brazilian Portuguese. Other settings fall back to English.
+
+## What runs where
+
+GitHub Pages serves the extension and this guide. The extension reads the DLNA catalog and download status from your Lampac server and streams selected videos directly from that server. Library data and media stay on your Lampac connection. The extension needs neither a Synology Media Server package nor a separate cloud API. A setup that requires a private Lampac URL token is outside this version's supported configuration.
+
+## Development
+
+Open [`docs/index.html`](docs/index.html) for a local preview. Node.js 20 or later can run the tests without installing dependencies.
 
 ```sh
 node --test
@@ -38,6 +64,6 @@ node --check docs/plugin.js
 node --check docs/page.js
 ```
 
-The tests use synthetic data shaped like Lampac's catalog and download-manager responses. The extension reads `/dlna` and `/dlna/tracker/managers` and plays video through `/dlna/stream`. It does not start, stop, or delete torrents.
+The tests use synthetic catalog and download-manager responses. The extension reads `/dlna` and `/dlna/tracker/managers` and plays through `/dlna/stream`. It does not start, stop, or delete downloads. Directory lookups are limited to matching titles and there is no background polling. GitHub Pages deploys the static `docs` folder from `main`.
 
-Related upstream references are the [Lampac DLNA module](https://github.com/lampac-nextgen/lampac/tree/main/Modules/DLNA) and [Lampa source](https://github.com/yumata/lampa-source).
+Upstream references are the [Lampac DLNA module](https://github.com/lampac-nextgen/lampac/tree/main/Modules/DLNA) and [Lampa source](https://github.com/yumata/lampa-source).

@@ -3,38 +3,112 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Open your completed Lampac DLNA downloads directly from movie and series cards in Lampa.">
+  <meta name="description" content="Install Lampac DLNA Card and open downloaded videos from their movie or series card in Lampa Web.">
   <meta name="color-scheme" content="dark">
   <title>Lampac DLNA Card</title>
   <link rel="stylesheet" href="style.css">
   <script src="page.js" defer></script>
 </head>
 <body>
+  <nav class="navigation" aria-label="Guide">
+    <a class="brand" href="./">Lampac DLNA Card</a>
+    <div>
+      <a href="#install">Install</a>
+      <a href="#watch">Watch</a>
+      <a href="#help">Help</a>
+    </div>
+  </nav>
   <main>
-    <header>
-      <p class="eyebrow">A Lampa extension</p>
+    <header class="hero">
       <h1>Lampac<br>DLNA Card</h1>
-      <p class="intro">Open completed downloads from the movie or series card where you found them.</p>
+      <p>Play videos saved on your Lampac server directly from their movie or series card in Lampa Web.</p>
+      <a class="primary-link" href="#install">Install in Lampa</a>
     </header>
-    <section aria-labelledby="install-heading" class="install">
-      <h2 id="install-heading">Install in Lampa</h2>
-      <p>Open <strong>Settings → Extensions → Add plugin</strong> and paste this URL after the project is published.</p>
-      <div class="url-row">
-        <a id="plugin-url" href="plugin.js">plugin.js</a>
-        <button id="copy-url" type="button" hidden>Copy URL</button>
-      </div>
-      <p id="copy-status" role="status"></p>
+
+    <section class="requirements" aria-labelledby="requirements-heading">
+      <h2 id="requirements-heading">Before you start</h2>
+      <ul>
+        <li>Open <strong>Lampa Web</strong> from your <strong>Lampac NextGen</strong> server address.</li>
+        <li>Enable the built-in <strong>DLNA</strong> module and check that a video saved from a TMDB card is visible in Lampa’s DLNA library.</li>
+        <li>Let at least one matching video finish downloading. The source appears on its card once a file is ready.</li>
+      </ul>
     </section>
-    <section aria-labelledby="use-heading">
-      <h2 id="use-heading">Watch your downloads</h2>
-      <ol>
-        <li>Open Lampa Web on your Lampac server with its DLNA module enabled.</li>
-        <li>Open a TMDB movie or series card with a completed Lampac DLNA download.</li>
-        <li>Open <strong>Watch → Source → Downloaded</strong> and select a video or episode.</li>
-      </ol>
-      <p class="note">Use Continue watching to resume a video or open the next available episode. Use Filter to switch seasons. Reopen the Downloaded source to refresh download status.</p>
+
+    <section class="guide-step" id="install" aria-labelledby="install-heading">
+      <div class="step-heading">
+        <p class="step-number" aria-hidden="true">01</p>
+        <div>
+          <h2 id="install-heading">Add the extension</h2>
+          <p>In Lampa, open <strong>Settings → Extensions → Add Plugin</strong>. Paste the link, choose <strong>Ready</strong>, and reload Lampa if prompted.</p>
+        </div>
+      </div>
+      <div class="install">
+        <div class="url-row">
+          <a id="plugin-url" href="plugin.js">plugin.js</a>
+          <button id="copy-url" type="button" hidden>Copy URL</button>
+        </div>
+        <p id="copy-status" role="status"></p>
+        <p class="note">If you previously tested a temporary copy, disable it before adding this URL.</p>
+      </div>
+      <figure>
+        <img src="screenshots/add-plugin.jpg" alt="Lampa’s Add Plugin dialog with the extension URL and a Ready button" width="970" height="252" loading="lazy">
+        <figcaption>The URL goes into the Enter plugin url field.</figcaption>
+      </figure>
+    </section>
+
+    <section class="guide-step" id="watch" aria-labelledby="watch-heading">
+      <div class="step-heading">
+        <p class="step-number" aria-hidden="true">02</p>
+        <div>
+          <h2 id="watch-heading">Open the movie or series card</h2>
+          <p>Open the same card you used for the download. Press <strong>Watch</strong> and select <strong>Downloaded</strong>, with <strong>Lampac DLNA</strong> underneath.</p>
+        </div>
+      </div>
+      <figure class="source-example">
+        <img src="screenshots/choose-downloaded.jpg" alt="Downloaded source with a download icon and the Lampac DLNA subtitle" width="440" height="107" loading="lazy">
+        <figcaption>The Downloaded source appears only for cards with a matching ready video.</figcaption>
+      </figure>
+    </section>
+
+    <section class="guide-step" aria-labelledby="episodes-heading">
+      <div class="step-heading">
+        <p class="step-number" aria-hidden="true">03</p>
+        <div>
+          <h2 id="episodes-heading">Pick an episode or continue watching</h2>
+          <p>Choose a ready video to play it. <strong>Continue watching</strong> resumes from your shared Lampa progress or offers the next ready episode.</p>
+        </div>
+      </div>
+      <figure>
+        <img src="screenshots/downloaded-episodes.jpg" alt="Downloaded episodes screen with Continue watching, progress bars, and green watched marks" width="1512" height="806" loading="lazy">
+        <figcaption>Ready files are playable. Incomplete files show their download status.</figcaption>
+      </figure>
+      <div class="season-callout">
+        <div>
+          <h3>Switch seasons with Filter</h3>
+          <p>When you have files from more than one season, choose a season or return to <strong>All seasons</strong>. Reopen Downloaded to refresh file status.</p>
+        </div>
+        <figure>
+          <img src="screenshots/season-filter.jpg" alt="The Filter menu listing All seasons, Season 1, and Season 2" width="1512" height="806" loading="lazy">
+        </figure>
+      </div>
+    </section>
+
+    <section class="help" id="help" aria-labelledby="help-heading">
+      <h2 id="help-heading">If something does not appear</h2>
+      <dl>
+        <dt>Downloaded is missing</dt>
+        <dd>Open Lampa’s DLNA library and check that the video is complete. Use downloads added from the same TMDB card so Lampac can associate them with the title.</dd>
+        <dt>Filter is missing</dt>
+        <dd>The season filter appears only when local files span at least two seasons.</dd>
+        <dt>A video will not play</dt>
+        <dd>Try the file directly in Lampa’s DLNA library. Media format support depends on your device and player.</dd>
+      </dl>
+      <p class="note">This page hosts the extension. The extension reads and plays media directly from your Lampac server.</p>
     </section>
   </main>
-  <footer>Video is streamed directly from your Lampac server.</footer>
+  <footer>
+    <a href="https://github.com/soul-was-here/lampa-dlna-card">Repository and README</a>
+    <a href="https://github.com/soul-was-here/lampa-dlna-card/issues">Report a problem</a>
+  </footer>
 </body>
 </html>
