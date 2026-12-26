@@ -234,34 +234,58 @@ test('season choices are sorted and unique and only include seasons with local f
     assert.deepEqual(filesForSeason(files, 2), [files[0], files[2]]);
 });
 
-test('the season menu filters the cards and the playback queue, and stays hidden for one season', () => {
+test('the season filter updates the queue and remote arrows reach the episodes and poster', () => {
     class Element {
         constructor(markup) {
             this.markup = markup;
             this.children = [];
             this.events = {};
             this.attributes = {};
-            this[0] = { getAttribute: name => this.attributes[name] };
+            this.classes = new Set((markup.match(/class="([^"]+)"/) || ['', ''])[1].split(' '));
+            this[0] = {
+                offsetParent: {},
+                getAttribute: name => this.attributes[name],
+                contains: node => this.descendants().some(element => element[0] === node)
+            };
         }
         append(item) { this.children.push(item); return this; }
         appendTo() { return this; }
         empty() { this.children = []; return this; }
+        descendants() {
+            return this.children.flatMap(child => [child, ...child.descendants()]);
+        }
         find(selector) {
+            if (['.explorer__files', '.selector.focus', '.explorer-card__head-img.selector',
+                '.lampac-downloads-episode', '.lampac-downloads-filter, .lampac-downloads-resume, .lampac-downloads-episode']
+                .includes(selector)) {
+                const matches = this.descendants().filter(element => selector.split(', ').some(part =>
+                    part.slice(1).split('.').every(className => element.classes.has(className))));
+                return { first: () => matches[0] || {}, toArray: () => matches.map(element => element[0]) };
+            }
             this.parts = this.parts || {};
             return this.parts[selector] || (this.parts[selector] = new Element(selector));
         }
         text(value) { this.label = value; return this; }
         attr(name, value) { this.attributes[name] = value; return this; }
-        addClass() { return this; }
+        get length() { return 1; }
+        addClass(classes) {
+            classes.split(' ').forEach(className => this.classes.add(className));
+            return this;
+        }
         remove() { return this; }
         on(event, handler) { this.events[event] = handler; return this; }
     }
 
-    function render(files) {
+    function render(files, withExplorer = false) {
         const elements = [];
         let Component;
         let menu;
         let queue;
+        let navigation;
+        let focused;
+        const poster = new Element('<div class="explorer-card__head-img selector"></div>');
+        const panel = new Element('<div class="explorer__files"></div>');
+        const explorer = new Element('<div></div>').append(poster).append(panel);
         const videos = Object.fromEntries(files.map(entry => [entry.path, { title: entry.name }]));
         install({
             document: {}, location: { origin },
@@ -272,22 +296,49 @@ test('the season menu filters the cards and the playback queue, and stays hidden
             },
             Lampa: {
                 Component: { add: (_, item) => { Component = item; } },
+                Explorer: withExplorer ? function () {
+                    this.render = () => explorer;
+                    this.appendHead = item => panel.append(item);
+                    this.appendFiles = item => panel.append(item);
+                } : undefined,
                 Scroll: function () {
-                    this.append = () => {};
+                    const scroll = new Element('<div></div>');
+                    this.render = () => scroll;
+                    this.append = item => scroll.append(item);
+                    this.minus = () => {};
+                    this.update = () => {};
                 },
-                Controller: { enabled: () => ({ name: 'content' }), toggle() {} },
+                Controller: {
+                    add: (_, handlers) => { navigation = handlers; },
+                    enabled: () => ({ name: 'content' }),
+                    toggle: name => { if (name === 'content' && navigation) navigation.toggle(); },
+                    collectionSet() {},
+                    collectionFocus(target, scope) {
+                        const next = explorer.descendants().find(element => element[0] === target) ||
+                            scope.descendants().find(element => element.classes.has('selector'));
+                        if (focused) focused.classes.delete('focus');
+                        focused = next;
+                        focused.classes.add('focus');
+                        const onFocus = focused.events['hover:focus'];
+                        if (onFocus) onFocus();
+                    }
+                },
                 Select: { show: value => { menu = value; } },
                 Player: { play() {}, playlist: value => { queue = value; } },
                 Listener: { follow() {} }
             }
         });
-        new Component({ movie: show, files, playlist: Object.values(videos), videosByPath: videos });
+        const component = new Component({ movie: show, files, playlist: Object.values(videos), videosByPath: videos });
+        if (withExplorer) component.start();
         return {
             filter: elements.find(element => element.markup.includes('lampac-downloads-filter')),
             rows: () => elements.find(element => element.markup.includes('lampac-downloads-page')).children
                 .filter(element => element.attributes['data-download-path']),
             menu: () => menu,
-            queue: () => queue
+            queue: () => queue,
+            navigation,
+            focused: () => focused,
+            poster
         };
     }
 
@@ -306,6 +357,20 @@ test('the season menu filters the cards and the playback queue, and stays hidden
     screen.filter.events['hover:enter']();
     screen.menu().onSelect(screen.menu().items[0]);
     assert.equal(screen.rows().length, 2);
+
+    const remote = render([one, two], true);
+    assert.equal(remote.focused(), remote.rows()[0]);
+    remote.navigation.down();
+    assert.equal(remote.focused(), remote.rows()[1]);
+    remote.navigation.left();
+    assert.equal(remote.focused(), remote.poster);
+    remote.navigation.right();
+    assert.equal(remote.focused(), remote.rows()[1]);
+    remote.navigation.up();
+    remote.navigation.up();
+    assert.equal(remote.focused(), remote.filter);
+    remote.navigation.down();
+    assert.equal(remote.focused(), remote.rows()[0]);
 });
 
 test('continue resumes the last watched playable episode and keeps its timestamp', () => {

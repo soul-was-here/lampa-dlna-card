@@ -368,10 +368,69 @@
                 scroll.minus(explorer.render().find('.explorer__files-head'));
             }
 
+            function navigationScope() {
+                return explorer ? explorer.render() : scroll.render();
+            }
+
+            function filesPanel(scope) {
+                var files = explorer && scope.find('.explorer__files').first();
+                return files && files.length ? files : scope;
+            }
+
+            function focusedItem(scope) {
+                return scope.find('.selector.focus').first()[0] || null;
+            }
+
+            function rightTarget(panel) {
+                if (last && panel[0].contains(last)) return last;
+                return body.find('.lampac-downloads-episode').first()[0] || null;
+            }
+
             function setCollection() {
-                var scope = filter && explorer ? explorer.render() : scroll.render();
-                lampa.Controller.collectionSet(scope, explorer ? explorer.render() : body);
-                lampa.Controller.collectionFocus(last || false, scope);
+                var scope = navigationScope();
+                var panel = filesPanel(scope);
+                var focused = focusedItem(scope);
+                var target = focused && !panel[0].contains(focused) ? focused : rightTarget(panel);
+                lampa.Controller.collectionSet(scope, false, true);
+                lampa.Controller.collectionFocus(target || false, panel, true);
+            }
+
+            function moveInDownloads(step) {
+                var scope = navigationScope();
+                var panel = filesPanel(scope);
+                var focused = focusedItem(scope);
+                if (focused && !panel[0].contains(focused)) {
+                    var direction = step < 0 ? 'up' : 'down';
+                    if (navigator && navigator.canmove && navigator.canmove(direction)) navigator.move(direction);
+                    else if (step < 0) lampa.Controller.toggle('head');
+                    return;
+                }
+                var targets = panel.find('.lampac-downloads-filter, .lampac-downloads-resume, .lampac-downloads-episode')
+                    .toArray().filter(function (element) { return element.offsetParent !== null; });
+                var index = targets.indexOf(focused || last);
+                var next = targets[index < 0 ? 0 : index + step];
+                if (next) lampa.Controller.collectionFocus(next, scope, true);
+                else if (step < 0) lampa.Controller.toggle('head');
+            }
+
+            function moveAcrossDownloads(direction) {
+                var scope = navigationScope();
+                var panel = filesPanel(scope);
+                var focused = focusedItem(scope);
+                var isInList = !focused || panel[0].contains(focused);
+                if (direction === 'right' && !isInList) {
+                    lampa.Controller.collectionFocus(rightTarget(panel) || false, panel, true);
+                } else if (direction === 'left' && isInList) {
+                    var poster = scope.find('.explorer-card__head-img.selector').first()[0];
+                    if (poster) lampa.Controller.collectionFocus(poster, scope, true);
+                    else lampa.Controller.toggle('menu');
+                } else if (navigator && navigator.canmove && navigator.canmove(direction)) {
+                    navigator.move(direction);
+                } else if (direction === 'left') {
+                    lampa.Controller.toggle('menu');
+                } else if (filter) {
+                    showSeasonFilter();
+                }
             }
 
             function showSeasonFilter() {
@@ -613,13 +672,10 @@
                 if (metadataRequested) updateRows();
                 lampa.Controller.add('content', {
                     toggle: setCollection,
-                    up: function () {
-                        if (navigator && navigator.canmove && navigator.canmove('up')) navigator.move('up');
-                        else lampa.Controller.toggle('head');
-                    },
-                    down: function () {
-                        if (navigator && navigator.canmove && navigator.canmove('down')) navigator.move('down');
-                    },
+                    up: function () { moveInDownloads(-1); },
+                    down: function () { moveInDownloads(1); },
+                    left: function () { moveAcrossDownloads('left'); },
+                    right: function () { moveAcrossDownloads('right'); },
                     back: function () { lampa.Activity.backward(); }
                 });
                 lampa.Controller.toggle('content');
