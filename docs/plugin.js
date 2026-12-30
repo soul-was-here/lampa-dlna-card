@@ -310,7 +310,7 @@
         }
 
         function playVideo(playlist, video) {
-            lampa.Player.play(video);
+            lampa.Player.play(Object.assign({}, video, { playlist: playlist }));
             lampa.Player.playlist(playlist);
         }
 

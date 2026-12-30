@@ -97,7 +97,7 @@ test('an unmatched card makes one request and never reads managers', async () =>
     assert.deepEqual(entries.urls, ['/dlna']);
 });
 
-test('Lampa card event adds one button and plays the selected item with a playlist', async () => {
+test('Lampa card passes the selected third episode and its playlist in the launch payload', async () => {
     const element = { isConnected: true };
     const buttons = [];
     const row = {
@@ -109,7 +109,11 @@ test('Lampa card event adds one button and plays the selected item with a playli
     const activity = { render: () => root };
     const supplied = catalog({
         '/dlna': [folder('Show', show)],
-        Show: [file('Show/episode2.mkv', { e: 2 }), file('Show/episode1.mkv')],
+        Show: [
+            file('Show/episode2.mkv', { e: 2 }),
+            file('Show/episode3.mkv', { e: 3 }),
+            file('Show/episode1.mkv')
+        ],
         '/dlna/tracker/managers': []
     });
     let onCard, menu, played, playlist;
@@ -130,7 +134,10 @@ test('Lampa card event adds one button and plays the selected item with a playli
             Activity: { active: () => ({ activity }) },
             Controller: { enabled: () => ({ name: 'content' }), collectionAppend() {} },
             Select: { show: config => { menu = config; } },
-            Player: { play: item => { played = item; }, playlist: items => { playlist = items; } }
+            Player: {
+                play: item => { played = JSON.parse(JSON.stringify(item)); },
+                playlist: items => { playlist = items; }
+            }
         }
     };
     install(client);
@@ -142,10 +149,15 @@ test('Lampa card event adds one button and plays the selected item with a playli
     assert.equal(buttons[0].title, 'Downloaded');
     assert.deepEqual(supplied.urls, ['/dlna', 'Show', '/dlna/tracker/managers']);
     await buttons[0].open();
-    assert.deepEqual(menu.items.map(item => item.title), ['S01E01 · episode1.mkv', 'S01E02 · episode2.mkv']);
-    menu.onSelect(menu.items[1]);
-    assert.equal(played.title, 'S01E02 · episode2.mkv');
-    assert.equal(playlist.length, 2);
+    assert.deepEqual(menu.items.map(item => item.title), [
+        'S01E01 · episode1.mkv', 'S01E02 · episode2.mkv', 'S01E03 · episode3.mkv'
+    ]);
+    menu.onSelect(menu.items[2]);
+    assert.equal(played.title, 'S01E03 · episode3.mkv');
+    assert.equal(new URL(played.url).searchParams.get('path'), 'Show/episode3.mkv');
+    assert.deepEqual(played.playlist, playlist);
+    assert.equal(played.playlist.length, 3);
+    assert.equal(played.playlist[2].url, played.url);
     assert.equal(supplied.urls.length, 6);
 });
 
